@@ -84,6 +84,13 @@
 	let selectedImageIndex = $state(0);
 	let isImageZoomed = $state(false);
 	let isLightboxOpen = $state(false);
+	let magnifierX = $state(0);
+	let magnifierY = $state(0);
+	let mouseX = $state(0);
+	let mouseY = $state(0);
+	let isMagnifierActive = $state(false);
+	let imgWidth = $state(0);
+	let imgHeight = $state(0);
 
 	const images = $derived(
 		product?.images && product.images.length > 0
@@ -92,6 +99,78 @@
 				? [{ image: product.featured_image, alt_text: product.name }]
 				: []
 	);
+
+	// Handle magnifier movement
+	function handleMagnifierMove(event: MouseEvent) {
+		const container = event.currentTarget as HTMLElement;
+		const rect = container.getBoundingClientRect();
+		const x = event.clientX - rect.left;
+		const y = event.clientY - rect.top;
+
+		// Store mouse position for magnifier image positioning
+		mouseX = x;
+		mouseY = y;
+
+		// Check bounds with better padding for visibility
+		if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+			// Magnifier center follows cursor with 75px radius (150px total size)
+			magnifierX = Math.max(0, Math.min(x - 75, rect.width - 150));
+			magnifierY = Math.max(0, Math.min(y - 75, rect.height - 150));
+			isMagnifierActive = true;
+		} else {
+			isMagnifierActive = false;
+		}
+	}
+
+	function handleMagnifierLeave() {
+		isMagnifierActive = false;
+	}
+
+	function handleImageLoad(e: Event) {
+		const img = e.target as HTMLImageElement;
+		imgWidth = img.naturalWidth;
+		imgHeight = img.naturalHeight;
+	}
+
+	// Calculate magnifier image position - fixed calculation
+	function getMagnifierImageStyle(mouseX: number, mouseY: number) {
+		const zoomLevel = 2;
+		const lensSize = 150;
+
+		// Get the actual image element to calculate display dimensions
+		const imgElement = document.getElementById('main-product-image') as HTMLImageElement;
+		if (!imgElement) {
+			return {
+				backgroundPositionX: '0px',
+				backgroundPositionY: '0px',
+				backgroundSize: '300px 300px'
+			};
+		}
+
+		const imgRect = imgElement.getBoundingClientRect();
+		const displayWidth = imgRect.width;
+		const displayHeight = imgRect.height;
+		const imgOffsetX = imgRect.left - (imgElement.parentElement?.getBoundingClientRect().left || 0);
+		const imgOffsetY = imgRect.top - (imgElement.parentElement?.getBoundingClientRect().top || 0);
+
+		// Calculate position relative to actual image display
+		const relativeX = Math.max(0, Math.min(mouseX - imgOffsetX, displayWidth));
+		const relativeY = Math.max(0, Math.min(mouseY - imgOffsetY, displayHeight));
+
+		// Calculate what portion of the zoomed image should be shown in the lens
+		const zoomedWidth = displayWidth * zoomLevel;
+		const zoomedHeight = displayHeight * zoomLevel;
+
+		// Position calculation: center the zoomed view on cursor position
+		const backgroundX = -(relativeX * zoomLevel - lensSize / 2);
+		const backgroundY = -(relativeY * zoomLevel - lensSize / 2);
+
+		return {
+			backgroundPositionX: `${backgroundX}px`,
+			backgroundPositionY: `${backgroundY}px`,
+			backgroundSize: `${zoomedWidth}px ${zoomedHeight}px`
+		};
+	}
 
 	// Quantity state
 	let quantity = $state(1);
@@ -392,7 +471,14 @@
 					<div class="gallery-col">
 						<!-- Main image (compact) -->
 						<div class="main-img-col">
-							<div class="main-img-frame compact" class:zoomed={isImageZoomed}>
+							<div
+								class="main-img-frame compact"
+								class:zoomed={isImageZoomed}
+								onmousemove={handleMagnifierMove}
+								onmouseleave={handleMagnifierLeave}
+								role="img"
+								aria-label="Product image with magnifier"
+							>
 								{#if activeImages()[selectedImageIndex]}
 									<button
 										type="button"
@@ -406,8 +492,27 @@
 											src={getImageUrl(activeImages()[selectedImageIndex].image)}
 											alt={activeImages()[selectedImageIndex].alt_text || product.name}
 											class="main-img"
+											id="main-product-image"
+											onload={handleImageLoad}
 										/>
 									</button>
+
+									<!-- Magnifier Lens -->
+									{#if isMagnifierActive}
+										{@const magStyle = getMagnifierImageStyle(mouseX, mouseY)}
+										<div
+											class="magnifier-lens"
+											style="
+												left: {magnifierX}px; 
+												top: {magnifierY}px;
+												background-image: url('{getImageUrl(activeImages()[selectedImageIndex].image)}');
+												background-size: {magStyle.backgroundSize};
+												background-position: {magStyle.backgroundPositionX} {magStyle.backgroundPositionY};
+												background-repeat: no-repeat;
+											"
+										></div>
+									{/if}
+
 									{#if product.discount_percentage}
 										<div class="img-badge discount-pill">
 											🔥 {product.discount_percentage}% OFF
@@ -1465,7 +1570,7 @@
 		box-shadow: 0 10px 36px rgba(16, 185, 129, 0.13);
 	}
 	.main-img-frame.zoomed .main-img {
-		transform: scale(1.45);
+		transform: scale(1.35);
 	}
 
 	/* Button wrapper for the zoomable image */
@@ -1485,7 +1590,10 @@
 		height: 100%;
 		object-fit: contain;
 		padding: 16px;
-		transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		transform-origin: center;
+		box-sizing: border-box;
+		display: block;
 	}
 
 	.img-placeholder {
@@ -1595,6 +1703,28 @@
 		background: white;
 		color: #10b981;
 		transform: scale(1.1);
+	}
+
+	/* Magnifier Lens */
+	.magnifier-lens {
+		position: absolute;
+		width: 150px;
+		height: 150px;
+		z-index: 10;
+		background: white;
+		border: 2.5px solid #10b981;
+		border-radius: 12px;
+		overflow: hidden;
+		box-shadow:
+			0 8px 24px rgba(16, 185, 129, 0.3),
+			0 0 0 2px rgba(255, 255, 255, 0.8),
+			inset 0 0 0 1px rgba(16, 185, 129, 0.2);
+		pointer-events: none;
+		background-color: white;
+		background-size: cover;
+		background-attachment: local;
+		background-repeat: no-repeat;
+		will-change: transform;
 	}
 
 	/* Gallery arrows */

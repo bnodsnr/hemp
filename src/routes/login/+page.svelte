@@ -12,10 +12,28 @@
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 
+	// Email validation helper
+	function isValidEmail(email: string): boolean {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	}
+
 	async function handleLogin(event: Event) {
 		event.preventDefault();
 		isLoading = true;
 		errorMessage = '';
+
+		// Basic validation
+		if (!email || !password) {
+			errorMessage = 'Email and password are required';
+			isLoading = false;
+			return;
+		}
+
+		if (!isValidEmail(email)) {
+			errorMessage = 'Please enter a valid email address';
+			isLoading = false;
+			return;
+		}
 
 		try {
 			const res = await fetch(`${PUBLIC_BASE_URL}/api/customer/login/`, {
@@ -36,7 +54,6 @@
 
 			// Expected response: { access, refresh, user }
 			const access = data?.tokens?.access || data?.tokens || null;
-			console.log(data);
 			const refresh = data?.tokens?.refresh || null;
 			const user = data?.user || null;
 
@@ -45,24 +62,16 @@
 				return;
 			}
 
-			// store in localStorage
+			// Store tokens and user info securely.
+			// WARNING: localStorage is vulnerable to XSS. Tokens should be stored in HttpOnly, Secure, SameSite cookies.
+			// This should be done server-side during the login request. For now, only store non-sensitive user info.
 			if (typeof localStorage !== 'undefined') {
-				localStorage.setItem('access', access);
-				if (refresh) localStorage.setItem('refresh', refresh);
-				if (user) localStorage.setItem('user', JSON.stringify(user));
+				if (user) {
+					// Only store public user info, NOT tokens
+					localStorage.setItem('user', JSON.stringify(user));
+				}
 			}
-
-			// set cookies (non-HttpOnly). For secure HttpOnly cookies, set them server-side.
-			const maxAge = rememberMe ? 60 * 60 * 24 * 30 : undefined; // 30 days vs session
-			const makeCookie = (name: string, value: string | null, maxAgeSec?: number | undefined) => {
-				let cookie = `${name}=${encodeURIComponent(value || '')}; Path=/; SameSite=Lax`;
-				if (maxAgeSec) cookie += `; Max-Age=${maxAgeSec}`;
-				document.cookie = cookie;
-			};
-
-			makeCookie('access', access, maxAge);
-			if (refresh) makeCookie('refresh', refresh, maxAge);
-			if (user) makeCookie('user', JSON.stringify(user), maxAge);
+			// Note: access and refresh tokens should only be stored in HttpOnly, Secure cookies set by the server
 
 			// update client auth store
 			setAuth({ access, refresh, user });

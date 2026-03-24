@@ -13,15 +13,52 @@
 	let errorMessage = $state('');
 	let fieldErrors = $state<Record<string, string>>({});
 
+	// Email validation helper
+	function isValidEmail(email: string): boolean {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+	}
+
+	// Password strength validation
+	function isStrongPassword(pwd: string): { valid: boolean; message: string } {
+		if (pwd.length < 8) {
+			return { valid: false, message: 'Password must be at least 8 characters long' };
+		}
+		if (!/[A-Z]/.test(pwd)) {
+			return { valid: false, message: 'Password must contain at least one uppercase letter' };
+		}
+		if (!/[a-z]/.test(pwd)) {
+			return { valid: false, message: 'Password must contain at least one lowercase letter' };
+		}
+		if (!/[0-9]/.test(pwd)) {
+			return { valid: false, message: 'Password must contain at least one number' };
+		}
+		return { valid: true, message: '' };
+	}
+
 	const validateForm = () => {
 		fieldErrors = {};
+
+		if (!name || !email || !password || !confirmPassword) {
+			if (!name) fieldErrors.name = 'Full name is required';
+			if (!email) fieldErrors.email = 'Email is required';
+			if (!password) fieldErrors.password = 'Password is required';
+			if (!confirmPassword) fieldErrors.confirmPassword = 'Password confirmation is required';
+			return false;
+		}
+
+		if (!isValidEmail(email)) {
+			fieldErrors.email = 'Please enter a valid email address';
+		}
+
+		const passwordCheck = isStrongPassword(password);
+		if (!passwordCheck.valid) {
+			fieldErrors.password = passwordCheck.message;
+		}
 
 		if (password !== confirmPassword) {
 			fieldErrors.confirmPassword = 'Passwords do not match';
 		}
-		if (password.length < 8) {
-			fieldErrors.password = 'Password must be at least 8 characters long';
-		}
+
 		return Object.keys(fieldErrors).length === 0;
 	};
 
@@ -41,9 +78,17 @@
 			if (result.type === 'failure') {
 				// Handle field-specific errors from server
 				if (result.data?.errors) {
-					fieldErrors = result.data.errors;
+					// Sanitize error messages to prevent XSS
+					const sanitizedErrors: Record<string, string> = {};
+					for (const [key, value] of Object.entries(result.data.errors)) {
+						if (typeof value === 'string') {
+							// Remove any HTML tags
+							sanitizedErrors[key] = value.replace(/<[^>]*>/g, '');
+						}
+					}
+					fieldErrors = sanitizedErrors;
 					// Join errors for general message if needed
-					const errorMessages = Object.values(result.data.errors).filter(
+					const errorMessages = Object.values(sanitizedErrors).filter(
 						(msg) => typeof msg === 'string'
 					);
 					if (errorMessages.length > 0) {
@@ -139,10 +184,11 @@
 					{#if fieldErrors.password}
 						<small class="error-text">{fieldErrors.password}</small>
 					{:else}
-						<small class="hint">Minimum 8 characters</small>
+						<small class="hint"
+							>Minimum 8 characters, must include uppercase, lowercase, and number</small
+						>
 					{/if}
 				</div>
-
 				<div class="form-group">
 					<label for="confirm-password">Confirm Password <span class="required">*</span></label>
 					<input

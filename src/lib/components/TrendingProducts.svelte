@@ -102,7 +102,7 @@
 		transform: translateY(-2px);
 	}
 	.product-image {
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 3 / 4;
 		overflow: hidden;
 		background: #f3f4f6;
 	}

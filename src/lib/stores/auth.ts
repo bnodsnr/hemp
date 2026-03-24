@@ -2,8 +2,10 @@ import { writable, derived } from 'svelte/store';
 import type { Writable } from 'svelte/store';
 import { env } from '$env/dynamic/public';
 
-// Simple client-side auth store. Persisted in localStorage.
-// This is intentionally lightweight: server-side protection requires cookies/session.
+// SECURITY WARNING: Authentication tokens should be stored in HttpOnly, Secure, SameSite cookies
+// set by the server during login, NOT in localStorage or JavaScript variables.
+// This store provides in-memory token access for the current session only.
+// localStorage should only contain non-sensitive user info.
 
 const accessToken: Writable<string | null> = writable(null);
 const refreshToken: Writable<string | null> = writable(null);
@@ -13,11 +15,8 @@ const isLoggedIn = derived(accessToken, ($access) => !!$access);
 
 function initAuth() {
 	if (typeof localStorage === 'undefined') return;
-	const a = localStorage.getItem('access') || localStorage.getItem('token');
-	const r = localStorage.getItem('refresh');
+	// Only restore user info, not tokens (tokens should be in httpOnly cookies)
 	const u = localStorage.getItem('user');
-	accessToken.set(a);
-	refreshToken.set(r);
 	if (u) {
 		try {
 			user.set(JSON.parse(u));
@@ -25,16 +24,19 @@ function initAuth() {
 			user.set(null);
 		}
 	}
+	// Tokens should be read from httpOnly cookies by the backend on each request
+	// If you need to access tokens in-memory, they should come from a secure server response
 }
 
 function setAuth({ access, refresh, user: u }: { access: string; refresh?: string | null; user?: any }) {
 	accessToken.set(access);
 	if (refresh) refreshToken.set(refresh);
 	if (u) user.set(u);
-	if (typeof localStorage !== 'undefined') {
-		localStorage.setItem('access', access);
-		if (refresh) localStorage.setItem('refresh', refresh);
-		if (u) localStorage.setItem('user', JSON.stringify(u));
+	
+	// SECURITY: Only store non-sensitive user info in localStorage
+	// Tokens should be stored in HttpOnly, Secure, SameSite cookies set by the backend
+	if (typeof localStorage !== 'undefined' && u) {
+		localStorage.setItem('user', JSON.stringify(u));
 	}
 }
 
@@ -43,9 +45,6 @@ function clearAuth() {
 	refreshToken.set(null);
 	user.set(null);
 	if (typeof localStorage !== 'undefined') {
-		localStorage.removeItem('access');
-		localStorage.removeItem('refresh');
-		localStorage.removeItem('token');
 		localStorage.removeItem('user');
 	}
 }
@@ -57,29 +56,17 @@ function clearAuth() {
 async function logout(): Promise<boolean> {
 	try {
 		const baseUrl = env.PUBLIC_BASE_URL || '';
-		const accessTokenValue = localStorage.getItem('access') || localStorage.getItem('token');
-		
+
 		const response = await fetch(`${baseUrl}/api/auth/logout/`, {
 			method: 'POST',
 			headers: {
-				'Content-Type': 'application/json',
-				...(accessTokenValue && { 'Authorization': `Bearer ${accessTokenValue}` })
-			}
+				'Content-Type': 'application/json'
+			},
+			credentials: 'include' // Include httpOnly cookies
 		});
 
 		// Clear auth regardless of API response success
-		// (user should be logged out locally even if server logout fails)
 		clearAuth();
-
-		// Clear cookies
-		if (typeof document !== 'undefined') {
-			const clearCookie = (name: string) => {
-				document.cookie = `${name}=; Path=/; Max-Age=0`;
-			};
-			clearCookie('access');
-			clearCookie('refresh');
-			clearCookie('user');
-		}
 
 		return response.ok;
 	} catch (error) {

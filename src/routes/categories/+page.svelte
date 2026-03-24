@@ -627,7 +627,7 @@
 
 	.product-image {
 		position: relative;
-		aspect-ratio: 4/3;
+		aspect-ratio: 3/4;
 		overflow: hidden;
 		background: #f5f5f5;
 	}

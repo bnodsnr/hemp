@@ -1022,7 +1022,7 @@
 	/* Image */
 	.product-image {
 		position: relative;
-		height: 230px;
+		height: 340px;
 		overflow: hidden;
 		background: var(--cream);
 		display: flex;
