@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700;900&display=swap');
+
+
+/* Global reset and base styles */
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: 'Lato', sans-serif;
+	line-height: 1.6;
+	color: #1a1a1a;
+	/* background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%); */
+	min-height: 100vh;
+}
+
+/* Remove default margins from main layout */
+main {
+	margin: 0;
+	padding: 0;
+	background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+}
+
+/* Smooth scroll behavior */
+html {
+	scroll-behavior: smooth;
+}
+
+/* Better text rendering */
+body, button, input, select, textarea {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}

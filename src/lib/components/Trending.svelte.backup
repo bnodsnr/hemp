@@ -1,0 +1,522 @@
+<script lang="ts">
+	import { getImageUrl } from '$lib/utils/image';
+	let { data } = $props();
+	console.log('trending data is', data);
+	let products = data ?? [];
+	// let products = [
+	// 	{
+	// 		id: 1,
+	// 		name: 'Hydrating Facial Serum',
+	// 		price: 45,
+	// 		originalPrice: null,
+	// 		rating: 5,
+	// 		reviews: 15,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=300&h=300&fit=crop&crop=center',
+	// 		badge: 'SALE',
+	// 		badgeColor: '#00D4AA'
+	// 	},
+	// 	{
+	// 		id: 2,
+	// 		name: 'Vitamin C Brightening Cream',
+	// 		price: 38,
+	// 		originalPrice: null,
+	// 		rating: 4,
+	// 		reviews: 12,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=300&h=300&fit=crop&crop=center',
+	// 		badge: null,
+	// 		badgeColor: null
+	// 	},
+	// 	{
+	// 		id: 3,
+	// 		name: 'Natural Clay Face Mask',
+	// 		price: 28,
+	// 		originalPrice: 35,
+	// 		rating: 5,
+	// 		reviews: 18,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=300&fit=crop&crop=center',
+	// 		badge: 'SALE',
+	// 		badgeColor: '#00D4AA'
+	// 	},
+	// 	{
+	// 		id: 4,
+	// 		name: 'Anti-aging Night Serum',
+	// 		price: 52,
+	// 		originalPrice: null,
+	// 		rating: 4,
+	// 		reviews: 12,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=300&h=300&fit=crop&crop=center',
+	// 		badge: null,
+	// 		badgeColor: null
+	// 	},
+	// 	{
+	// 		id: 5,
+	// 		name: 'Gentle Cleansing Foam',
+	// 		price: 24,
+	// 		originalPrice: null,
+	// 		rating: 5,
+	// 		reviews: 22,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=300&h=300&fit=crop&crop=center',
+	// 		badge: null,
+	// 		badgeColor: null
+	// 	},
+	// 	{
+	// 		id: 6,
+	// 		name: 'Rose Water Toner',
+	// 		price: 32,
+	// 		originalPrice: null,
+	// 		rating: 4,
+	// 		reviews: 8,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=300&h=300&fit=crop&crop=center',
+	// 		badge: 'NEW',
+	// 		badgeColor: '#00D4AA'
+	// 	},
+	// 	{
+	// 		id: 7,
+	// 		name: 'Collagen Eye Cream',
+	// 		price: 48,
+	// 		originalPrice: null,
+	// 		rating: 5,
+	// 		reviews: 16,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=300&h=300&fit=crop&crop=center',
+	// 		badge: null,
+	// 		badgeColor: null
+	// 	},
+	// 	{
+	// 		id: 8,
+	// 		name: 'Green Tea Moisturizer',
+	// 		price: 36,
+	// 		originalPrice: null,
+	// 		rating: 4,
+	// 		reviews: 14,
+	// 		image:
+	// 			'https://images.unsplash.com/photo-1559181567-c3190ca9959b?w=300&h=300&fit=crop&crop=center',
+	// 		badge: null,
+	// 		badgeColor: null
+	// 	}
+	// ];
+
+	let features = [
+		{ icon: '🚚', text: 'Free delivery' },
+		{ icon: '💳', text: 'Cashback' },
+		{ icon: '🎁', text: 'Free Gift' },
+		{ icon: '📱', text: 'Mobile App' },
+		{ icon: '🛡️', text: 'Money Back' },
+		{ icon: '🏆', text: 'Best Quality' },
+		{ icon: '🌍', text: 'Free Worldwide' },
+		{ icon: '⭐', text: 'Best Rating' }
+	];
+
+	function renderStars(rating) {
+		return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+	}
+
+	function addToCart(product) {
+		// Handle add to cart functionality
+		console.log('Adding to cart:', product);
+		// You can dispatch an event or call a store function here
+		// Example: cartStore.addItem(product);
+	}
+</script>
+
+<section class="best-seller-section">
+	<div class="container">
+		<div class="section-header">
+			<h2 class="section-title">
+				<span class="collection-icon">🔥</span>
+				Trending Products
+			</h2>
+			<p class="section-subtitle">
+				Discover our most popular products loved by customers worldwide
+			</p>
+		</div>
+
+		<div class="products-grid">
+			{#each products as product}
+				<div class="product-card">
+					{#if product.badge}
+						<div class="product-badge" style="background-color: {product.badgeColor};">
+							{product.badge}
+						</div>
+					{/if}
+
+					<div class="product-image-container">
+						<div class="product-image-bg"></div>
+						<img src={getImageUrl(product.image)} alt={product.name} class="product-image" />
+					</div>
+
+					<div class="product-info">
+						<h3 class="product-name">{product.name}</h3>
+
+						<div class="product-rating">
+							<span class="stars">{renderStars(product.rating)}</span>
+							<span class="rating-count">({product.reviews})</span>
+						</div>
+
+						<div class="product-price">
+							{#if product.originalPrice}
+								<span class="original-price">${product.originalPrice}</span>
+							{/if}
+							<span class="current-price">${product.price}</span>
+						</div>
+					</div>
+					<div class="product-actions">
+						<button class="wishlist-btn">♡</button>
+						<button class="cart-btn">🛒</button>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</div>
+</section>
+
+<style>
+	.features-section {
+		background: #f8f9fa;
+		padding: 40px 0;
+		border-bottom: 1px solid #e9ecef;
+	}
+
+	.features-grid {
+		display: grid;
+		grid-template-columns: repeat(8, 1fr);
+		gap: 24px;
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	.feature-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 8px;
+	}
+
+	.feature-icon {
+		font-size: 1.5rem;
+		margin-bottom: 4px;
+	}
+
+	.feature-text {
+		font-size: 0.875rem;
+		color: #6b7280;
+		font-weight: 500;
+	}
+
+	.best-seller-section {
+		padding: 80px 0;
+		background: #ffffff;
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	.section-header {
+		text-align: center;
+		margin-bottom: 60px;
+	}
+
+	.section-title {
+		font-size: 2.5rem;
+		font-weight: 700;
+		color: #1a1a1a;
+		margin-bottom: 16px;
+		letter-spacing: -0.02em;
+	}
+
+	.collection-icon {
+		font-size: 3.2rem;
+		animation: bounce 2s ease-in-out infinite;
+		margin-right: 16px;
+	}
+
+	@keyframes bounce {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-10px);
+		}
+	}
+
+	.section-subtitle {
+		font-size: 1.125rem;
+		color: #6b7280;
+		font-weight: 400;
+		max-width: 600px;
+		margin: 0 auto;
+		line-height: 1.6;
+	}
+
+	.products-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 32px;
+	}
+
+	.product-card {
+		background: white;
+		border-radius: 16px;
+		overflow: hidden;
+		transition: all 0.3s ease;
+		border: 1px solid #f0f0f0;
+		position: relative;
+		group: hover;
+	}
+
+	.product-card:hover {
+		transform: translateY(-8px);
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+		border-color: #e0e0e0;
+	}
+
+	.product-badge {
+		position: absolute;
+		top: 16px;
+		left: 16px;
+		color: white;
+		padding: 6px 12px;
+		border-radius: 12px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		z-index: 2;
+	}
+
+	.product-image-container {
+		position: relative;
+		height: 240px;
+		overflow: hidden;
+		margin: 16px;
+		border-radius: 12px;
+	}
+
+	.product-image-bg {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 50%, #e0f0e0 100%);
+		opacity: 0.7;
+	}
+
+	.product-image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		position: relative;
+		z-index: 1;
+		transition: transform 0.3s ease;
+	}
+
+	.product-card:hover .product-image {
+		transform: scale(1.05);
+	}
+
+	.product-info {
+		padding: 0 20px 20px;
+	}
+
+	.product-name {
+		font-size: 1.1rem;
+		font-weight: 600;
+		color: #1a1a1a;
+		margin-bottom: 8px;
+		line-height: 1.4;
+	}
+
+	.product-rating {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+
+	.stars {
+		color: #fbbf24;
+		font-size: 0.9rem;
+	}
+
+	.rating-count {
+		font-size: 0.875rem;
+		color: #6b7280;
+	}
+
+	.product-price {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.original-price {
+		color: #9ca3af;
+		text-decoration: line-through;
+		font-size: 0.9rem;
+	}
+
+	.current-price {
+		color: #059669;
+		font-weight: 700;
+		font-size: 1.125rem;
+	}
+
+	.product-actions {
+		position: absolute;
+		top: 16px;
+		right: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		opacity: 0;
+		transform: translateX(10px);
+		transition: all 0.3s ease;
+		z-index: 10;
+		pointer-events: none;
+	}
+
+	.product-card:hover .product-actions {
+		opacity: 1;
+		transform: translateX(0);
+		pointer-events: auto;
+	}
+
+	.wishlist-btn,
+	.cart-btn {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		border: none;
+		background: rgba(255, 255, 255, 0.95);
+		backdrop-filter: blur(10px);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1rem;
+		color: #374151;
+		transition: all 0.3s ease;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+	}
+
+	.wishlist-btn:hover,
+	.cart-btn:hover {
+		background: #059669;
+		color: white;
+		transform: scale(1.1);
+		box-shadow: 0 6px 20px rgba(5, 150, 105, 0.3);
+	}
+
+	/* Add to Cart Button */
+	.add-to-cart-btn {
+		width: 100%;
+		background: linear-gradient(135deg, #059669 0%, #047857 100%);
+		color: white;
+		border: none;
+		padding: 12px 20px;
+		border-radius: 12px;
+		font-weight: 600;
+		font-size: 0.9rem;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		position: relative;
+		overflow: hidden;
+		box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+		letter-spacing: 0.3px;
+		margin-top: 12px;
+	}
+
+	.add-to-cart-btn::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: -100%;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+		transition: left 0.5s ease;
+	}
+
+	.add-to-cart-btn:hover::before {
+		left: 100%;
+	}
+
+	.add-to-cart-btn:hover {
+		background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+		transform: translateY(-2px);
+		box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3);
+	}
+
+	.add-to-cart-btn:active {
+		transform: translateY(0);
+		box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+	}
+
+	.cart-icon {
+		width: 18px;
+		height: 18px;
+		transition: transform 0.3s ease;
+	}
+
+	.add-to-cart-btn:hover .cart-icon {
+		transform: scale(1.1) rotate(5deg);
+	}
+
+	/* Responsive Design */
+	@media (max-width: 768px) {
+		.features-grid {
+			grid-template-columns: repeat(4, 1fr);
+			gap: 16px;
+		}
+
+		.best-seller-section {
+			padding: 60px 0;
+		}
+
+		.section-title {
+			font-size: 2rem;
+		}
+
+		.products-grid {
+			grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+			gap: 24px;
+		}
+
+		.product-actions {
+			opacity: 1;
+			transform: translateX(0);
+			pointer-events: auto;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.features-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.products-grid {
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+		}
+
+		.section-title {
+			font-size: 1.75rem;
+		}
+	}
+</style>
